@@ -30,7 +30,7 @@ cd 11408-dashboard
 打开第一个终端窗口：
 ```Bash
 cd server
-npm install
+npm install  # 首次需要
 node index.js
 ```
 看到 ✅ 11408 后端大脑已启动: http://localhost:3000 即表示成功。
@@ -38,31 +38,13 @@ node index.js
 ### 3. 启动前端可视化看板
 打开第二个终端窗口（注意路径要在项目根目录 11408-dashboard）：
 ```Bash
-npm install
+npm install # 首次需要
 npm run dev
 ```
 点击终端输出的 http://localhost:5173/ 本地链接，即可在浏览器中查看大屏。
 
-
-
 ## ！！！🤝 团队协作规范 (Team Workflow)
-
-📂 目录结构 (Structure)
-```Plaintext
-11408-dashboard/
-├── server/                 # 后端服务目录
-│   ├── index.js            # Express 核心接口代码==后端代码==
-│   ├── data.json           # 🎯 团队共享的数据库文件==“数据库”==
-│   └── package.json        # 后端依赖配置
-├── src/                    # 前端源码目录
-│   ├── App.vue             # 核心看板与弹窗交互逻辑==前端==
-│   ├── main.js             # Vue 实例挂载
-│   └── assets/             # 静态资源
-├── package.json            # 前端依赖配置
-└── .gitignore              # Git 忽略规则
-```
-
-本项目的数据共享基于 Git 版本控制。为了防止 data.json 数据冲突，请所有成员严格遵守以下规则：
+===本项目的数据共享基于 Git 版本控制。为了防止 data.json 数据冲突，请所有成员严格遵守以下规则：===
 成员的操作：开分支 -> 提 PR
 
 ```Bash
@@ -82,3 +64,21 @@ git commit -m "更新: 补充 4月5日 英语进度"
 # 4. 把自己的分支推送到 GitHub
 git push origin update-data-0405
 ```
+
+📂 目录结构 (Structure)
+index.js ，data.json，App.vue为重要文件！！
+```Plaintext
+11408-dashboard/
+├── server/                 # 后端服务目录
+│   ├── index.js            # Express 核心接口代码==后端代码==
+│   ├── data.json           # 🎯 团队共享的数据库文件==“数据库”==
+│   └── package.json        # 后端依赖配置
+├── src/                    # 前端源码目录
+│   ├── App.vue             # 核心看板与弹窗交互逻辑==前端==
+│   ├── main.js             # Vue 实例挂载
+│   └── assets/             # 静态资源
+├── package.json            # 前端依赖配置
+└── .gitignore              # Git 忽略规则
+```
+
+
