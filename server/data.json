@@ -40,43 +40,85 @@
       "correct": 28,
       "total": 40,
       "remark": ""
+    },
+    "绪论": {
+      "subject": "cs408",
+      "moduleName": "绪论",
+      "correct": 26,
+      "total": 35,
+      "remark": ""
+    },
+    "线性表": {
+      "subject": "cs408",
+      "moduleName": "线性表",
+      "correct": 47,
+      "total": 53,
+      "remark": ""
+    },
+    "栈、队列和数组": {
+      "subject": "cs408",
+      "moduleName": "栈、队列和数组",
+      "correct": 81,
+      "total": 91,
+      "remark": ""
+    },
+    "树与二叉树": {
+      "subject": "cs408",
+      "moduleName": "树与二叉树",
+      "correct": 92,
+      "total": 104,
+      "remark": ""
+    },
+    "串": {
+      "subject": "cs408",
+      "moduleName": "串",
+      "correct": 10,
+      "total": 12,
+      "remark": ""
     }
   },
   "englishData": {
     "total": 5500,
-    "memorized": 75,
-    "days": 3,
-    "daysLeft": 217,
-    "progress": 1
+    "memorized": 1825,
+    "days": 38,
+    "daysLeft": 74,
+    "progress": 33
   },
   "todoList": [
     {
-      "id": 1775308642350,
+      "id": 1775317829965,
       "subject": "math",
-      "text": "第一讲 看视频",
-      "time": 120,
+      "text": "张宇第一讲-看视频",
+      "time": 90,
       "completed": true
     },
     {
-      "id": 1775308662019,
+      "id": 1775317841426,
+      "subject": "math",
+      "text": "张宇第一讲-部分习题",
+      "time": 30,
+      "completed": true
+    },
+    {
+      "id": 1775317849412,
       "subject": "english",
-      "text": "背单词",
-      "time": 30,
+      "text": " 背单词",
+      "time": 20,
       "completed": true
     },
     {
-      "id": 1775309349533,
+      "id": 1775317866147,
+      "subject": "english",
+      "text": "每日长难句",
+      "time": 10,
+      "completed": true
+    },
+    {
+      "id": 1775317881100,
       "subject": "cs408",
-      "text": "计算机网络",
-      "time": 30,
-      "completed": true
-    },
-    {
-      "id": 1775309569326,
-      "subject": "math",
-      "text": "第一讲 做题",
+      "text": "数据结构-图",
       "time": 60,
-      "completed": false
+      "completed": true
     }
   ],
   "longTermTasks": [
