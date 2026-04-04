@@ -249,7 +249,7 @@ const fetchData = async () => {
     mockExamsData.value = res.data.mockExamsData || []
     moduleRecordsData.value = res.data.moduleRecordsData || {}
     englishData.value = res.data.englishData || { total: 5500, memorized: 0, days: 0, daysLeft: 0, progress: 0 }
-    todoList.value = (res.data.todoList || []).map(t => { if (t.time <= 10) t.time = Math.round(t.time * 60); return t })
+    todoList.value = res.data.todoList || []
     longTermTasks.value = res.data.longTermTasks || []
     renderMockChart(); renderPieChart(); renderCalendarChart();
   } catch (error) { console.error("无法连接后端", error) }
