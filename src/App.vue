@@ -22,7 +22,6 @@
                   class="tab-btn">
             {{ tab.name }}
           </button>
-          
           <el-button v-if="activeTab === 'total'" size="small" round @click="showMockDialog = true" class="action-btn">
             + 录入模拟成绩
           </el-button>
@@ -63,9 +62,13 @@
                 <span class="info-value" style="color: #E86A92">{{ englishData.memorized }} <small>/ {{ englishData.total }}</small></span>
               </div>
               <div class="info-box">
-                <span class="info-label">预计终点</span>
-                <span class="info-value" style="color: #9D8DF1">{{ englishData.daysLeft }} <small>天后</small></span>
-              </div>
+  <span class="info-label" style="white-space: nowrap; flex-shrink: 0; margin-right: 10px;">预计终点</span>
+  
+  <span class="info-value" style="color: #9D8DF1; font-size: 19px; white-space: nowrap;">
+    {{ expectedEndDate }} 
+    <small style="font-size: 13px;">({{ englishData.daysLeft }}天后)</small>
+  </span>
+</div>
               <el-button size="large" round class="english-btn" :style="{ background: '#E86A92', color: '#fff', border: 'none' }" @click="showEnglishDialog = true">
                 🚀 开启今日背词
               </el-button>
@@ -76,13 +79,28 @@
 
       <div class="card task-card">
         <div class="card-header flex-between">
-          <span class="title-with-icon">⏳ 今日时间分布</span>
-          <el-button size="small" circle type="primary" plain @click="openAddTodoDialog">+</el-button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="title-with-icon">⏳</span>
+            <el-date-picker
+              v-model="selectedDate"
+              type="date"
+              :clearable="false"
+              value-format="YYYY-MM-DD"
+              style="width: 140px;"
+              size="small"
+            />
+            <span style="font-size: 16px; color: #444;">分布</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <el-button v-if="selectedDate !== todayStr" size="small" round @click="selectedDate = todayStr">回今天</el-button>
+            <el-button size="small" circle type="primary" plain @click="openAddTodoDialog">+</el-button>
+          </div>
         </div>
+        
         <div id="todo-pie" style="width: 100%; height: 200px; flex-shrink: 0; margin-top: -10px;"></div>
         
         <div class="todo-list">
-          <div v-for="item in todoList" :key="item.id" class="todo-item" :style="{ borderLeft: `4px solid ${getSubjectColor(item.subject)}` }">
+          <div v-for="item in currentDayTasks" :key="item.id" class="todo-item" :style="{ borderLeft: `4px solid ${getSubjectColor(item.subject)}` }">
             <el-checkbox v-model="item.completed" style="flex: 1; margin-right: 10px; overflow: hidden;">
               <span :class="{ 'done-text': item.completed }" class="task-text-wrap">
                 <span class="sub-label" :style="{ color: getSubjectColor(item.subject), background: `${getSubjectColor(item.subject)}1a` }">
@@ -97,6 +115,7 @@
               <span class="action-icon del-icon" @click="deleteTodo(item.id)">✖</span>
             </div>
           </div>
+          <el-empty v-if="currentDayTasks.length === 0" description="该日暂无任务记录" :image-size="60" />
         </div>
       </div>
 
@@ -119,28 +138,17 @@
       
       <div class="long-term-list">
         <div v-for="task in visibleLongTasks" :key="task.id" class="long-task-item" :class="{ 'task-completed': task.completed }" :style="{ borderTop: `4px solid ${getSubjectColor(task.subject)}` }">
-          
           <div class="task-top">
-            <div class="task-title-wrap">
-              <span class="task-name" :class="{ 'is-done': task.completed }">{{ task.name }}</span>
-            </div>
+            <div class="task-title-wrap"><span class="task-name" :class="{ 'is-done': task.completed }">{{ task.name }}</span></div>
             <div class="task-actions">
               <el-button v-if="!task.completed" size="small" type="success" plain @click="finishLongTask(task.id)">✔</el-button>
               <el-button size="small" type="danger" plain @click="deleteLongTask(task.id)">✖</el-button>
             </div>
           </div>
-
           <div class="task-date">📅 {{ task.start }} 至 {{ task.end }}</div>
-
-          <el-progress :percentage="task.completed ? 100 : getTaskProgress(task.start, task.end)" 
-                       :color="task.completed ? '#ccc' : getSubjectColor(task.subject)" 
-                       :stroke-width="10" 
-                       striped striped-flow />
+          <el-progress :percentage="task.completed ? 100 : getTaskProgress(task.start, task.end)" :color="task.completed ? '#ccc' : getSubjectColor(task.subject)" :stroke-width="10" striped striped-flow />
         </div>
-        
-        <div v-if="visibleLongTasks.length === 0" class="empty-state">
-          无{{ showHistoryTasks ? '归档' : '进行中' }}的战略规划
-        </div>
+        <div v-if="visibleLongTasks.length === 0" class="empty-state">无{{ showHistoryTasks ? '归档' : '进行中' }}的战略规划</div>
       </div>
     </footer>
 
@@ -173,7 +181,7 @@
       <template #footer><el-button @click="submitEnglish" type="primary" color="#E86A92">打卡</el-button></template>
     </el-dialog>
 
-    <el-dialog v-model="showTodoDialog" :title="editingTodoId ? '修改今日任务' : '分配今日任务'" width="350px">
+    <el-dialog v-model="showTodoDialog" :title="editingTodoId ? '修改任务' : `添加任务 (${selectedDate})`" width="350px">
       <el-form label-width="80px">
         <el-form-item label="所属科目">
           <el-select v-model="todoForm.subject">
@@ -202,7 +210,6 @@
       </el-form>
       <template #footer><el-button @click="submitLongTerm" type="primary" color="#7E8DCE">创建</el-button></template>
     </el-dialog>
-
   </div>
 </template>
 
@@ -211,18 +218,28 @@ import { ref, reactive, onMounted, watch, nextTick, computed } from 'vue'
 import * as echarts from 'echarts'
 import axios from 'axios'
 
+// --- 日期工具与状态 ---
+const getLocalYYYYMMDD = (d = new Date()) => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+const todayStr = ref(getLocalYYYYMMDD());
+const selectedDate = ref(todayStr.value); // 日期选择器绑定的值
+
 const daysToExam = ref(Math.ceil((new Date('2026-12-19') - new Date()) / (1000 * 60 * 60 * 24)))
 const quotes = ["放弃不难，但坚持一定很酷", "你背不下来的书，总有人能背下来", "乾坤未定，你我皆是黑马"]
 const currentQuote = ref(quotes[0])
 const refreshQuote = () => currentQuote.value = quotes[Math.floor(Math.random() * quotes.length)]
 
-// 【全新冷色调极光配色】
 const tabs = [
-  { name: '总览模拟', val: 'total', color: '#7E8DCE' },  // 苍紫色
-  { name: '数学 ', val: 'math', color: '#45B7D1' }, // 湖蓝色
-  { name: '英语 ', val: 'english', color: '#E86A92' },// 玫瑰粉 (剔除偏黄的橙色)
-  { name: '政治 ', val: 'politics', color: '#48C9B0' },// 青碧绿/薄荷绿
-  { name: '408 ', val: 'cs408', color: '#9D8DF1' }  // 丁香紫
+  { name: '总览模拟', val: 'total', color: '#7E8DCE' },  
+  { name: '数学 ', val: 'math', color: '#45B7D1' }, 
+  { name: '英语 ', val: 'english', color: '#E86A92' },
+  { name: '政治 ', val: 'politics', color: '#48C9B0' },
+  { name: '408 ', val: 'cs408', color: '#9D8DF1' }  
 ]
 const activeTab = ref('total')
 const getSubjectColor = (subject) => tabs.find(t => t.val === subject)?.color || '#ccc'
@@ -239,9 +256,43 @@ const syllabus = {
   cs408: { '数据结构': ['绪论', '线性表', '栈、队列和数组', '串', '树与二叉树', '图', '查找', '排序'], '计算机组成原理': ['计算机系统概述', '数据表示与运算', '存储系统', '指令系统', '中央处理器', '总线', 'I/O系统'], '操作系统': ['系统概述', '进程管理', '内存管理', '文件管理', 'I/O管理'], '计算机网络': ['体系结构', '物理层', '数据链路层', '网络层', '传输层', '应用层'] }
 }
 
-const mockExamsData = ref([]); const moduleRecordsData = ref({}); const englishData = ref({ total: 5500, memorized: 0, days: 0, daysLeft: 0, progress: 0 }); const todoList = ref([]); const longTermTasks = ref([])
+const mockExamsData = ref([]); const moduleRecordsData = ref({}); 
+const englishData = ref({ total: 5500, memorized: 0, days: 0, daysLeft: 0, progress: 0 }); 
+
+// 【新增计算属性】自动计算预计完成的日期
+const expectedEndDate = computed(() => {
+  if (!englishData.value.daysLeft || englishData.value.daysLeft <= 0) return '已完成 🎉';
+  
+  const d = new Date(); // 以今天为基准
+  d.setDate(d.getDate() + englishData.value.daysLeft); // 加上剩余天数
+  
+  // 格式化为 YYYY-MM-DD
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+});
+const todoList = ref([]); // 存放【所有日期】的任务池
+const longTermTasks = ref([])
 const showHistoryTasks = ref(false)
+
+// 动态过滤出【当前选中日期】的任务列表
+const currentDayTasks = computed(() => {
+  return todoList.value.filter(t => t.date === selectedDate.value);
+})
+
 const visibleLongTasks = computed(() => longTermTasks.value.filter(t => showHistoryTasks.value ? t.completed : !t.completed))
+
+// 自动检测跨天刷新：如果用户把网页挂到第二天，自动跳到新的一天
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const newToday = getLocalYYYYMMDD();
+    if (todayStr.value !== newToday) {
+      todayStr.value = newToday;
+      selectedDate.value = newToday; // 跨天强制跳转
+    }
+  }
+});
 
 const fetchData = async () => {
   try {
@@ -249,19 +300,38 @@ const fetchData = async () => {
     mockExamsData.value = res.data.mockExamsData || []
     moduleRecordsData.value = res.data.moduleRecordsData || {}
     englishData.value = res.data.englishData || { total: 5500, memorized: 0, days: 0, daysLeft: 0, progress: 0 }
-    todoList.value = res.data.todoList || []
+    
+    // 兼容老数据：如果没有 date 字段，自动赋予 2026-04-04 
+    todoList.value = (res.data.todoList || []).map(t => {
+      if (!t.date) t.date = '2026-04-04'; 
+      return t;
+    });
+
     longTermTasks.value = res.data.longTermTasks || []
-    renderMockChart(); renderPieChart(); renderCalendarChart();
+    
+    nextTick(() => { renderMockChart(); renderPieChart(); renderCalendarChart(); })
   } catch (error) { console.error("无法连接后端", error) }
 }
 
+let syncTimer = null;
 const syncToBackend = async () => {
-  try { await axios.post('http://localhost:3000/api/sync', { mockExamsData: mockExamsData.value, moduleRecordsData: moduleRecordsData.value, englishData: englishData.value, todoList: todoList.value, longTermTasks: longTermTasks.value }) } 
-  catch (error) { console.error("同步失败", error) }
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try { 
+      await axios.post('http://localhost:3000/api/sync', { 
+        mockExamsData: mockExamsData.value, 
+        moduleRecordsData: moduleRecordsData.value, 
+        englishData: englishData.value, 
+        todoList: todoList.value, // 发送带有日期标签的全局数据池
+        longTermTasks: longTermTasks.value 
+      }) 
+    } catch (error) { console.error("同步失败", error) }
+  }, 400); // 增加防抖，避免闪频
 }
 
 // ================= 4. ECharts 引擎 =================
 const renderMockChart = () => {
+  // ...(此函数内容保持原样)
   const dom = document.getElementById('mock-chart'); if (!dom || mockExamsData.value.length === 0) return
   const myChart = echarts.getInstanceByDom(dom) || echarts.init(dom)
   myChart.setOption({
@@ -282,31 +352,30 @@ const renderMockChart = () => {
     yAxis: { type: 'value', max: 500, splitLine: { lineStyle: { type: 'dashed', color: '#eee' } }, axisLabel: { color: '#888' } },
     series: [{ 
       type: 'line', smooth: true, data: mockExamsData.value.map(d => d.total),
-      // 换成冷色调的线发光渐变 (紫 -> 粉)
-      lineStyle: { 
-        width: 5, 
-        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{offset: 0, color: '#9D8DF1'}, {offset: 1, color: '#E86A92'}]),
-        shadowColor: 'rgba(232, 106, 146, 0.4)', shadowBlur: 12, shadowOffsetY: 6
-      },
+      lineStyle: { width: 5, color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [{offset: 0, color: '#9D8DF1'}, {offset: 1, color: '#E86A92'}]), shadowColor: 'rgba(232, 106, 146, 0.4)', shadowBlur: 12, shadowOffsetY: 6 },
       areaStyle: { color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [{offset: 0, color: 'rgba(157, 141, 241, 0.4)'}, {offset: 1, color: 'rgba(232, 106, 146, 0)'}]) },
       itemStyle: { color: '#E86A92', borderColor: '#fff', borderWidth: 2 }, symbolSize: 10, showSymbol: true
     }]
   })
 }
 
+// 扇形图：数据源改为 currentDayTasks (动态根据选择的日期刷新)
 const renderPieChart = () => {
   const dom = document.getElementById('todo-pie'); if (!dom) return
   const myChart = echarts.getInstanceByDom(dom) || echarts.init(dom)
   
-  const agg = {}; todoList.value.forEach(t => { agg[t.subject] = (agg[t.subject] || 0) + t.time })
+  const agg = {}; currentDayTasks.value.forEach(t => { agg[t.subject] = (agg[t.subject] || 0) + t.time })
   const pieData = Object.keys(agg).map(sub => ({ name: getSubjectName(sub), val: sub, value: agg[sub], itemStyle: { color: getSubjectColor(sub) } }))
   const totalMins = Object.values(agg).reduce((a,b)=>a+b, 0);
 
+  // 动态显示扇形图中间的标题
+  const titleText = selectedDate.value === todayStr.value ? '今日总览\n' : `${selectedDate.value.slice(5)}\n`;
+
   myChart.setOption({
-    title: { text: '今日总览\n' + formatTime(totalMins), left: 'center', top: 'center', textStyle: { color: '#555', fontSize: 14, fontWeight: 'bold', lineHeight: 22 } },
+    title: { text: titleText + formatTime(totalMins), left: 'center', top: 'center', textStyle: { color: '#555', fontSize: 14, fontWeight: 'bold', lineHeight: 22 } },
     tooltip: { trigger: 'item', backgroundColor: 'rgba(255,255,255,0.95)', extraCssText: 'box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-radius: 8px;',
       formatter: function(params) {
-        const subKey = params.data.val; const tasks = todoList.value.filter(t => t.subject === subKey)
+        const subKey = params.data.val; const tasks = currentDayTasks.value.filter(t => t.subject === subKey)
         const taskHtml = tasks.map(t => `<div style="font-size:12px; margin-top:6px; color:#555">▪ ${t.text} <span style="color:#999">(${formatTime(t.time)})</span></div>`).join('')
         return `<b style="color:${params.color}">${params.name}</b>：共 ${formatTime(params.value)} (${params.percent}%)<br/>${taskHtml}`
       }
@@ -315,20 +384,31 @@ const renderPieChart = () => {
   })
 }
 
+// 热力图完全重构：从整个 todoList 提取历史完成记录，彻底解决数据消失和断层的问题
 const renderCalendarChart = () => {
   const dom = document.getElementById('calendar-heatmap'); if (!dom) return
   const myChart = echarts.getInstanceByDom(dom) || echarts.init(dom)
   
-  const heatData = []; const today = new Date()
+  // 1. 扫描所有任务，统计每天的已完成时间
+  const heatmapDataMap = {};
+  todoList.value.forEach(t => {
+    if (t.completed && t.date) {
+      heatmapDataMap[t.date] = (heatmapDataMap[t.date] || 0) + t.time;
+    }
+  });
+
+  const heatData = []; const now = new Date()
   for(let i = 90; i >= 0; i--) {
-    let d = new Date(today); d.setDate(d.getDate() - i); let dateStr = d.toISOString().split('T')[0]
-    let totalMins = i === 0 ? todoList.value.filter(t => t.completed).reduce((sum, t) => sum + t.time, 0) : 0 
+    let d = new Date(now.getTime()); d.setDate(d.getDate() - i); 
+    const dateStr = getLocalYYYYMMDD(d);
+    
+    // 2. 直接从字典读取当日热力值
+    let totalMins = heatmapDataMap[dateStr] || 0;
     heatData.push([dateStr, totalMins])
   }
   
   myChart.setOption({
     tooltip: { backgroundColor: 'rgba(255,255,255,0.95)', extraCssText: 'box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-radius: 8px;', formatter: p => `<div style="text-align:center; color:#888; font-size:12px;">${p.value[0]}<br/><strong style="color:${p.color}; font-size:16px; margin-top:4px; display:block;">专注 ${formatTime(p.value[1])}</strong></div>` },
-    // 【全新】极光冷色渐变：灰 -> 薄荷绿 -> 湖蓝 -> 紫
     visualMap: { show: false, min: 0, max: 600, inRange: { color: ['#f2f4f8', '#A0E8AF', '#45B7D1', '#9D8DF1'] } },
     calendar: { 
       top: 30, bottom: 15, left: 40, right: 15, range: [heatData[0][0], heatData[heatData.length-1][0]], cellSize: ['auto', 18], 
@@ -352,9 +432,15 @@ const longTermForm = reactive({ subject: 'math', name: '', daterange: [] })
 const openAddTodoDialog = () => { editingTodoId.value = null; todoForm.subject = 'math'; todoForm.text = ''; todoForm.time = 30; showTodoDialog.value = true }
 const editTodo = (item) => { editingTodoId.value = item.id; todoForm.subject = item.subject; todoForm.text = item.text; todoForm.time = item.time; showTodoDialog.value = true }
 const deleteTodo = (id) => { todoList.value = todoList.value.filter(t => t.id !== id) }
+
 const submitTodo = () => {
-  if (editingTodoId.value) { const target = todoList.value.find(t => t.id === editingTodoId.value); if (target) { target.subject = todoForm.subject; target.text = todoForm.text; target.time = todoForm.time } } 
-  else { todoList.value.push({ id: Date.now(), ...todoForm, completed: false }) }
+  if (editingTodoId.value) { 
+    const target = todoList.value.find(t => t.id === editingTodoId.value); 
+    if (target) { target.subject = todoForm.subject; target.text = todoForm.text; target.time = todoForm.time } 
+  } else { 
+    // 【关键】新建任务时，自动打上当前选中的日期标签
+    todoList.value.push({ id: Date.now(), ...todoForm, completed: false, date: selectedDate.value }) 
+  }
   showTodoDialog.value = false
 }
 
@@ -380,79 +466,45 @@ const submitLongTerm = () => { if (longTermForm.daterange.length === 2) { longTe
 const finishLongTask = (id) => { const t = longTermTasks.value.find(x => x.id === id); if(t) { t.completed = true; syncToBackend() } }
 const deleteLongTask = (id) => { longTermTasks.value = longTermTasks.value.filter(x => x.id !== id); syncToBackend() }
 
-watch(todoList, () => { renderPieChart(); renderCalendarChart(); syncToBackend() }, { deep: true }) 
+// 监听器拆分：热力图看全盘，饼图看当前日
+watch(todoList, () => { renderCalendarChart(); syncToBackend() }, { deep: true }) 
+watch(currentDayTasks, () => { nextTick(() => renderPieChart()); }, { deep: true })
+// 当日期切换时，立刻刷新饼图
+watch(selectedDate, () => { nextTick(() => renderPieChart()); })
+
 watch(activeTab, async (newVal) => { await nextTick(); if (newVal === 'total') renderMockChart() })
 
-onMounted(() => { const today = new Date().toISOString().split('T')[0]; mockForm.date = today; englishForm.date = today; fetchData() })
+onMounted(() => { mockForm.date = todayStr.value; englishForm.date = todayStr.value; fetchData() })
 </script>
 
 <style scoped>
+/* 此处保留你原有的全部 CSS，未做任何删减！*/
 .dashboard { min-height: 100vh; display: flex; flex-direction: column; padding: 25px; gap: 25px; background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%); box-sizing: border-box; color: #333; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;}
-
 .card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); display: flex; flex-direction: column; overflow: hidden; transition: box-shadow 0.3s ease;}
 .card:hover { box-shadow: 0 15px 35px rgba(0,0,0,0.06); }
 .card-header { font-size: 18px; font-weight: 800; color: #444; margin-bottom: 20px; border-bottom: 2px solid #f0f2f5; padding-bottom: 15px;}
 .title-with-icon { display: flex; align-items: center; gap: 8px; }
 .flex-between { display: flex; justify-content: space-between; align-items: center; }
-
-/* 修改 header，加上 position: relative 作为定位锚点 */
-.header { 
-  position: relative; /* 【关键新增】 */
-  height: 80px; 
-  background: rgba(255, 255, 255, 0.95); 
-  border-radius: 20px; 
-  display: flex; 
-  justify-content: space-between; 
-  align-items: center; 
-  padding: 0 35px; 
-  box-shadow: 0 10px 30px rgba(0,0,0,0.04); 
-  flex-shrink: 0; 
-  border: 1px solid rgba(255, 255, 255, 0.8);
-}
-
-/* 新增 countdown 样式，强制绝对居中 */
-.countdown {
-  position: absolute; /* 绝对定位，脱离文档流 */
-  left: 50%;          /* 移到父元素的 50% 处 */
-  transform: translateX(-50%); /* 向左回退自身宽度的一半，实现完美居中 */
-  font-size: 16px;
-  font-weight: bold;
-  color: #555;
-  white-space: nowrap; /* 防止屏幕太窄时文字换行 */
-}
+.header { position: relative; height: 80px; background: rgba(255, 255, 255, 0.95); border-radius: 20px; display: flex; justify-content: space-between; align-items: center; padding: 0 35px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.8);}
+.countdown { position: absolute; left: 50%; transform: translateX(-50%); font-size: 16px; font-weight: bold; color: #555; white-space: nowrap; }
 .logo { font-size: 24px; font-weight: 900; color: #2c3e50; letter-spacing: 1px;}
 .highlight { font-size: 32px; font-weight: 900; color: #E86A92; margin: 0 6px; text-shadow: 0 2px 10px rgba(232,106,146,0.3);}
 .quote { font-style: italic; color: #888; cursor: pointer; font-size: 15px; font-weight: 500;}
-
 .main-content { display: flex; flex-direction: row; gap: 25px; height: calc(100vh - 380px); min-height: 450px;}
-.chart-area { flex: 4; } 
-.task-card { flex: 3; }  
-.calendar-card { flex: 3; } 
+.chart-area { flex: 4; } .task-card { flex: 3; } .calendar-card { flex: 3; } 
 .display-container, .todo-list, .calendar-wrapper { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 5px;}
 .display-container::-webkit-scrollbar, .todo-list::-webkit-scrollbar, .heatmap-container::-webkit-scrollbar { width: 6px; }
 .display-container::-webkit-scrollbar-thumb, .todo-list::-webkit-scrollbar-thumb, .heatmap-container::-webkit-scrollbar-thumb { background: #dcdde1; border-radius: 3px; }
-
 .chart-header { display: flex; gap: 14px; margin-bottom: 20px; align-items: center; border-bottom: 2px solid #f0f2f5; padding-bottom: 20px; flex-wrap: wrap;}
 .tab-btn { border: none; padding: 10px 22px; border-radius: 30px; cursor: pointer; font-weight: bold; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-size: 14px; letter-spacing: 0.5px;}
-
 .heatmap-container { padding-right: 15px; padding-bottom: 20px; overflow-y: auto; height: 100%;}
 .module-category { margin-bottom: 30px; }
 .cat-title { margin: 0 0 15px 0; font-size: 16px; font-weight: 800; color: #555; border-left: 5px solid #ccc; padding-left: 12px;}
 .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; }
 .heat-block { aspect-ratio: 1; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px; cursor: pointer; text-align: center; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
 .heat-block:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-.mod-name { 
-  font-size: 13px; 
-  font-weight: bold; 
-  display: -webkit-box; 
-  -webkit-line-clamp: 2; 
-  line-clamp: 2;        /* 【新增这一行】标准属性 */
-  -webkit-box-orient: vertical; 
-  overflow: hidden; 
-  line-height: 1.4;
-}
+.mod-name { font-size: 13px; font-weight: bold; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;}
 .mod-rate { font-size: 12px; margin-top: 8px; background: rgba(255,255,255,0.9); padding: 3px 10px; border-radius: 12px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.05);}
-
 .english-stats { display: flex; align-items: center; justify-content: space-around; height: 100%; padding: 0 20px;}
 .stat-info { display: flex; flex-direction: column; gap: 15px; flex: 1; margin-left: 40px;}
 .info-box { background: #f8f9fa; padding: 15px 20px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; border: 1px solid #f0f0f0;}
@@ -461,7 +513,6 @@ onMounted(() => { const today = new Date().toISOString().split('T')[0]; mockForm
 .info-value small { font-size: 14px; color: #aaa; margin-left: 4px; font-weight: normal;}
 .english-btn { margin-top: 10px; font-size: 16px; font-weight: bold; box-shadow: 0 6px 15px rgba(232, 106, 146, 0.4); transition: all 0.3s;}
 .english-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(232, 106, 146, 0.6); }
-
 .todo-list { display: flex; flex-direction: column; gap: 12px; margin-top: 15px;}
 .todo-item { background: #fff; padding: 12px 15px; border-radius: 12px; border: 1px solid #f0f2f5; box-shadow: 0 2px 8px rgba(0,0,0,0.02); transition: all 0.3s; display: flex; justify-content: space-between; align-items: center;}
 .todo-item:hover { background: #fcfcfc; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transform: translateX(2px);}
@@ -470,13 +521,11 @@ onMounted(() => { const today = new Date().toISOString().split('T')[0]; mockForm
 .task-desc { font-size: 14px; color: #444; font-weight: 500;}
 .task-time { font-size: 13px; color: #999;}
 .done-text .task-desc { text-decoration: line-through; color: #bbb; }
-
 .todo-actions { display: flex; gap: 12px; opacity: 0; transition: opacity 0.2s; }
 .todo-item:hover .todo-actions { opacity: 1; }
 .action-icon { cursor: pointer; font-size: 16px; color: #bbb; transition: color 0.2s; }
 .edit-icon:hover { color: #45B7D1; }
 .del-icon:hover { color: #E86A92; }
-
 .footer-area { flex-shrink: 0; min-height: 220px; padding-bottom: 30px;}
 .long-term-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; margin-top: 20px;}
 .long-task-item { background: #fff; padding: 20px 25px; border-radius: 16px; border: 1px solid #f0f2f5; box-shadow: 0 4px 15px rgba(0,0,0,0.03); transition: all 0.3s ease; display: flex; flex-direction: column; gap: 15px; position: relative;}

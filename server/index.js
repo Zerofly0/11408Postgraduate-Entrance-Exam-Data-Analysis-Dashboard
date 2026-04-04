@@ -21,12 +21,11 @@ const defaultData = {
     longTermTasks: []
 };
 
-// 如果 data.json 不存在，就自动创建一个包含默认骨架的文件
 if (!fs.existsSync(DATA_PATH)) {
     fs.writeFileSync(DATA_PATH, JSON.stringify(defaultData, null, 2));
 }
 
-// 2. [取数据] 提供给前端页面加载时调用
+// 2. [取数据]
 app.get('/api/data', (req, res) => {
     try {
         const data = fs.readFileSync(DATA_PATH, 'utf8');
@@ -36,7 +35,7 @@ app.get('/api/data', (req, res) => {
     }
 });
 
-// 3. [存数据] 前端有任何增删改，直接发送全量状态覆盖保存
+// 3. [存数据]
 app.post('/api/sync', (req, res) => {
     try {
         const incomingData = req.body;

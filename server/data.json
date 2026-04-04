@@ -90,35 +90,48 @@
       "subject": "math",
       "text": "张宇第一讲-看视频",
       "time": 90,
-      "completed": true
+      "completed": true,
+      "date": "2026-04-04"
     },
     {
       "id": 1775317841426,
       "subject": "math",
       "text": "张宇第一讲-部分习题",
       "time": 30,
-      "completed": true
+      "completed": true,
+      "date": "2026-04-04"
     },
     {
       "id": 1775317849412,
       "subject": "english",
       "text": " 背单词",
       "time": 20,
-      "completed": true
+      "completed": true,
+      "date": "2026-04-04"
     },
     {
       "id": 1775317866147,
       "subject": "english",
       "text": "每日长难句",
       "time": 10,
-      "completed": true
+      "completed": true,
+      "date": "2026-04-04"
     },
     {
       "id": 1775317881100,
       "subject": "cs408",
       "text": "数据结构-图",
       "time": 60,
-      "completed": true
+      "completed": true,
+      "date": "2026-04-04"
+    },
+    {
+      "id": 1775325863896,
+      "subject": "math",
+      "text": "张宇第一讲-视频课",
+      "time": 60,
+      "completed": true,
+      "date": "2026-04-05"
     }
   ],
   "longTermTasks": [
