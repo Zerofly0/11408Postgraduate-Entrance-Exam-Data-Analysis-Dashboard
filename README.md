@@ -42,3 +42,35 @@ npm install
 npm run dev
 ```
 点击终端输出的 http://localhost:5173/ 本地链接，即可在浏览器中查看大屏。
+
+
+
+！！！🤝 团队协作规范 (Team Workflow)
+本项目的数据共享基于 Git 版本控制。为了防止 data.json 数据冲突，请所有成员严格遵守以下**“打卡三步曲”**：
+
+1. 录入前先拉取：打开电脑准备学习时，务必先在终端执行同步：
+
+```Bash
+git pull origin main
+```
+正常操作网页：在浏览器大屏中录入你的今日战果。
+
+2. 结束后即推送：离开电脑前，将最新的数据推送到云端：
+```Bash
+git add server/data.json
+git commit -m "更新: 补充了今日的复习进度"
+git push origin main
+```
+📂 目录结构 (Structure)
+Plaintext
+11408-dashboard/
+├── server/                 # 后端服务目录
+│   ├── index.js            # Express 核心接口代码==后端代码==
+│   ├── data.json           # 🎯 团队共享的数据库文件==“数据库”==
+│   └── package.json        # 后端依赖配置
+├── src/                    # 前端源码目录
+│   ├── App.vue             # 核心看板与弹窗交互逻辑==前端==
+│   ├── main.js             # Vue 实例挂载
+│   └── assets/             # 静态资源
+├── package.json            # 前端依赖配置
+└── .gitignore              # Git 忽略规则
