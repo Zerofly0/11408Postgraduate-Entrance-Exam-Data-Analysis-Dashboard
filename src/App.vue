@@ -303,7 +303,7 @@ const renderPieChart = () => {
   const totalMins = Object.values(agg).reduce((a,b)=>a+b, 0);
 
   myChart.setOption({
-    title: { text: '今日总揽\n' + formatTime(totalMins), left: 'center', top: 'center', textStyle: { color: '#555', fontSize: 14, fontWeight: 'bold', lineHeight: 22 } },
+    title: { text: '今日总览\n' + formatTime(totalMins), left: 'center', top: 'center', textStyle: { color: '#555', fontSize: 14, fontWeight: 'bold', lineHeight: 22 } },
     tooltip: { trigger: 'item', backgroundColor: 'rgba(255,255,255,0.95)', extraCssText: 'box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-radius: 8px;',
       formatter: function(params) {
         const subKey = params.data.val; const tasks = todoList.value.filter(t => t.subject === subKey)
@@ -441,7 +441,16 @@ onMounted(() => { const today = new Date().toISOString().split('T')[0]; mockForm
 .grid-layout { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 15px; }
 .heat-block { aspect-ratio: 1; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 10px; cursor: pointer; text-align: center; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.02);}
 .heat-block:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.08); }
-.mod-name { font-size: 13px; font-weight: bold; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4;}
+.mod-name { 
+  font-size: 13px; 
+  font-weight: bold; 
+  display: -webkit-box; 
+  -webkit-line-clamp: 2; 
+  line-clamp: 2;        /* 【新增这一行】标准属性 */
+  -webkit-box-orient: vertical; 
+  overflow: hidden; 
+  line-height: 1.4;
+}
 .mod-rate { font-size: 12px; margin-top: 8px; background: rgba(255,255,255,0.9); padding: 3px 10px; border-radius: 12px; font-weight: 900; box-shadow: 0 2px 6px rgba(0,0,0,0.05);}
 
 .english-stats { display: flex; align-items: center; justify-content: space-around; height: 100%; padding: 0 20px;}
