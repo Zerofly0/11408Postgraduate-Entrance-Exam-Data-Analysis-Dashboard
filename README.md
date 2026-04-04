@@ -62,7 +62,7 @@ git commit -m "更新: 补充了今日的复习进度"
 git push origin main
 ```
 📂 目录结构 (Structure)
-Plaintext
+```Plaintext
 11408-dashboard/
 ├── server/                 # 后端服务目录
 │   ├── index.js            # Express 核心接口代码==后端代码==
@@ -74,3 +74,4 @@ Plaintext
 │   └── assets/             # 静态资源
 ├── package.json            # 前端依赖配置
 └── .gitignore              # Git 忽略规则
+```
