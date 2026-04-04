@@ -1,0 +1,100 @@
+{
+  "mockExamsData": [
+    {
+      "date": "2026-04-01",
+      "math": 110,
+      "english": 76,
+      "politics": 74,
+      "cs408": 125,
+      "total": 385
+    },
+    {
+      "date": "2026-04-02",
+      "math": 130,
+      "english": 78,
+      "politics": 76,
+      "cs408": 120,
+      "total": 404
+    },
+    {
+      "date": "2026-04-03",
+      "math": 125,
+      "english": 80,
+      "politics": 79,
+      "cs408": 135,
+      "total": 419
+    },
+    {
+      "date": "2026-04-04",
+      "math": 120,
+      "english": 78,
+      "politics": 74,
+      "cs408": 120,
+      "total": 392
+    }
+  ],
+  "moduleRecordsData": {
+    "函数与极限": {
+      "subject": "math",
+      "moduleName": "函数与极限",
+      "correct": 28,
+      "total": 40,
+      "remark": ""
+    }
+  },
+  "englishData": {
+    "total": 5500,
+    "memorized": 75,
+    "days": 3,
+    "daysLeft": 217,
+    "progress": 1
+  },
+  "todoList": [
+    {
+      "id": 1775308642350,
+      "subject": "math",
+      "text": "第一讲 看视频",
+      "time": 120,
+      "completed": true
+    },
+    {
+      "id": 1775308662019,
+      "subject": "english",
+      "text": "背单词",
+      "time": 30,
+      "completed": true
+    },
+    {
+      "id": 1775309349533,
+      "subject": "cs408",
+      "text": "计算机网络",
+      "time": 30,
+      "completed": true
+    },
+    {
+      "id": 1775309569326,
+      "subject": "math",
+      "text": "第一讲 做题",
+      "time": 60,
+      "completed": false
+    }
+  ],
+  "longTermTasks": [
+    {
+      "id": 1775309956620,
+      "subject": "math",
+      "name": "第一讲",
+      "start": "2026-04-01",
+      "end": "2026-04-04",
+      "completed": true
+    },
+    {
+      "id": 1775310690867,
+      "subject": "english",
+      "name": "背单词",
+      "start": "2026-04-01",
+      "end": "2026-05-31",
+      "completed": false
+    }
+  ]
+}
