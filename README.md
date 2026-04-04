@@ -46,21 +46,7 @@ npm run dev
 
 
 ## ！！！🤝 团队协作规范 (Team Workflow)
-本项目的数据共享基于 Git 版本控制。为了防止 data.json 数据冲突，请所有成员严格遵守以下**“打卡三步曲”**：
 
-1. 录入前先拉取：打开电脑准备学习时，务必先在终端执行同步：
-
-```Bash
-git pull origin main
-```
-正常操作网页：在浏览器大屏中录入你的今日战果。
-
-2. 结束后即推送：离开电脑前，将最新的数据推送到云端：
-```Bash
-git add server/data.json
-git commit -m "更新: 补充了今日的复习进度"
-git push origin main
-```
 📂 目录结构 (Structure)
 ```Plaintext
 11408-dashboard/
@@ -74,4 +60,25 @@ git push origin main
 │   └── assets/             # 静态资源
 ├── package.json            # 前端依赖配置
 └── .gitignore              # Git 忽略规则
+```
+
+本项目的数据共享基于 Git 版本控制。为了防止 data.json 数据冲突，请所有成员严格遵守以下规则：
+成员的操作：开分支 -> 提 PR
+
+```Bash
+# 1. 每次开始前，先切到 main 拉取最新
+git checkout main
+git pull origin main
+
+# 2. 创建并切换到一个属于他自己的新分支（比如叫 update-data-0405）
+git checkout -b update-data-0405
+
+# --- 去网页上录入数据，或者修改代码 ---
+
+# 3. 提交到自己的分支
+git add .
+git commit -m "更新: 补充 4月5日 英语进度"
+
+# 4. 把自己的分支推送到 GitHub
+git push origin update-data-0405
 ```
