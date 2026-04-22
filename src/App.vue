@@ -130,7 +130,7 @@
     <footer class="card footer-area">
       <div class="card-header flex-between">
         <div style="display: flex; align-items: center; gap: 20px;">
-          <span class="title-with-icon">🎯 战略规划 (Gantt)</span>
+          <span class="title-with-icon">🎯 战略规划 </span>
           <el-switch v-model="showHistoryTasks" active-text="查看归档" inactive-text="进行中" style="--el-switch-on-color: #13ce66;" />
         </div>
         <el-button size="small" round type="primary" plain @click="showLongTermDialog = true">+ 新增长期战略</el-button>
